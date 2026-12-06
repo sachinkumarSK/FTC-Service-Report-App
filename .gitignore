@@ -1,0 +1,12 @@
+node_modules/
+dist/
+data/
+server/.env
+.dev.vars
+.wrangler/
+*.xlsx
+*.xls
+*.csv
+*.db
+*.db-shm
+*.db-wal

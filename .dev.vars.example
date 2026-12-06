@@ -1,0 +1,4 @@
+# Copy to .dev.vars for "npx wrangler dev": Cloudflare Access sign-in turned off. Local test data only.
+ACCESS_AUD=""
+ACCESS_TEAM_DOMAIN=""
+REQUIRE_LOGIN="false"

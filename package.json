@@ -1,0 +1,38 @@
+{
+  "name": "fluidtec-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Service reports for Fluidtec Controls: record each service visit, then make a quotation or delivery challan from it. Customers come from the Quotation app's database.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "dev": "vite",
+    "build": "vite build",
+    "server": "node server/index.js",
+    "start": "vite build && node server/index.js",
+    "copy-master": "node scripts/copy-master.mjs",
+    "import-excel": "python scripts/import_excel.py && node scripts/load-sql.mjs data/excel-import.sql",
+    "local": "node scripts/local-suite.mjs",
+    "cf:deploy": "vite build && wrangler deploy",
+    "cf:migrate": "wrangler d1 migrations apply fluidtec-service --remote",
+    "cf:import-excel": "python scripts/import_excel.py --db data/quotation.db && wrangler d1 execute fluidtec-service --remote --file data/excel-import.sql",
+    "cf:backup": "wrangler d1 export fluidtec-service --remote --output data/service-cloudflare-backup.sql"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+    "@hono/node-server": "^2.1.6",
+    "better-sqlite3": "^12.11.1",
+    "hono": "^4.13.16",
+    "jspdf": "^4.2.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.2.1",
+    "vite": "^8.3.5",
+    "wrangler": "^4.157.0"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Fluidtec Service Reports on Cloudflare (Workers Free plan + D1 Free).
+  // Deployed. Sign-in: Cloudflare Access application "service" (AUD tag in ACCESS_AUD below).
+  "name": "fluidtec-service",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-10-01",
+
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  "d1_databases": [
+    {
+      // service reports, staff list, settings (this app's own tables only)
+      "binding": "DB",
+      "database_name": "fluidtec-service",
+      "database_id": "daec5731-e7e9-45a0-b189-28ad75227ec8",
+      "migrations_dir": "migrations"
+    },
+    {
+      // The Quotation app's own database: customers, plants, contact people, products, quotations.
+      // The SAME database the Quotation app uses (no copy). This app only READS it: every query on QDB
+      // in api/ is a SELECT. Service-report migrations never run on it (this folder does not exist).
+      "binding": "QDB",
+      "database_name": "fluidtec-quotation",
+      "database_id": "f4b424eb-bfd1-4a5c-813e-cf19cf690b36",
+      "migrations_dir": "never-migrate--quotation-app-data"
+    },
+    {
+      // The DC app's database, read only: shows the challans made from a service report.
+      "binding": "DCDB",
+      "database_name": "fluidtec-dc",
+      "database_id": "289faa37-8b1f-45ba-927f-fee7f7509e19",
+      "migrations_dir": "never-migrate--dc-app-data"
+    }
+  ],
+
+  "routes": [{ "pattern": "service.fluidteccontrols.com", "custom_domain": true }],
+  "workers_dev": false,
+
+  // Sign-in: Cloudflare Access (Zero Trust > Access > Applications > "Fluidtec Service Reports").
+  "vars": {
+    "REQUIRE_LOGIN": "true",
+    "ACCESS_TEAM_DOMAIN": "https://ancient-field-039d.cloudflareaccess.com",
+    "ACCESS_AUD": "4d6e40e96a67df2d95e86f4fc0a4ef946debfbd12c6c1d3d052185e17f90ef3b",
+    "QUOTE_APP_URL": "https://quote.fluidteccontrols.com",
+    "DC_APP_URL": "https://dc.fluidteccontrols.com"
+  },
+
+  "observability": { "enabled": true }
+}

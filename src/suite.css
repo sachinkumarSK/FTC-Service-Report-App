@@ -1,0 +1,1007 @@
+/* Delivery challan screens. Builds on styles.css (the same look as the Quotation app). */
+
+:root {
+  --info: #1d4ed8;
+  --info-bg: #e9f0ff;
+  --amber: #a15c00;
+  --amber-bg: #fff3dc;
+  --t-returnable: #1d4ed8;
+  --t-returnable-bg: #e9f0ff;
+  --t-supply: #a15c00;
+  --t-supply-bg: #fff3dc;
+  --t-nonreturnable: #047857;
+  --t-nonreturnable-bg: #e6f6ee;
+}
+
+.danger-text {
+  color: var(--danger) !important;
+  font-weight: 650;
+}
+.head-note {
+  white-space: nowrap;
+}
+.page-intro {
+  margin: -6px 0 14px;
+  max-width: 70ch;
+}
+.wrap-row {
+  flex-wrap: wrap !important;
+  overflow: visible !important;
+}
+
+/* ------------------------------------------------------------- status badge */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 750;
+  line-height: 1.5;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+.badge-info {
+  color: var(--info);
+  background: var(--info-bg);
+}
+.badge-warn {
+  color: var(--amber);
+  background: var(--amber-bg);
+}
+.badge-danger {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+.badge-ok {
+  color: var(--ok);
+  background: var(--ok-bg);
+}
+.badge-muted {
+  color: var(--muted);
+  background: #eef1f5;
+}
+
+/* ------------------------------------------------------------- home: what needs attention */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+@media (min-width: 760px) {
+  .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 14px 14px 12px;
+  min-height: 104px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+  --tone: var(--navy-600);
+  --tone-bg: var(--navy-50);
+}
+.tile:active {
+  transform: scale(0.985);
+}
+.tile-info {
+  --tone: var(--info);
+  --tone-bg: var(--info-bg);
+}
+.tile-warn {
+  --tone: var(--amber);
+  --tone-bg: var(--amber-bg);
+}
+.tile-danger {
+  --tone: var(--danger);
+  --tone-bg: var(--danger-bg);
+}
+.tile-ok {
+  --tone: var(--ok);
+  --tone-bg: var(--ok-bg);
+}
+.tile-muted {
+  --tone: var(--muted);
+  --tone-bg: #eef1f5;
+}
+.tile-icon {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  padding: 7px;
+  border-radius: 11px;
+  color: var(--tone);
+  background: var(--tone-bg);
+}
+.tile-value {
+  font-size: 1.85rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--tone);
+  font-variant-numeric: tabular-nums;
+}
+.tile-label {
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--text-2);
+  line-height: 1.25;
+}
+.tile-sub {
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.tile.on {
+  border-color: var(--tone);
+  box-shadow: 0 0 0 3px var(--tone-bg), var(--shadow);
+}
+@media (hover: hover) {
+  .tile:hover {
+    border-color: var(--tone);
+  }
+}
+
+/* ------------------------------------------------------------- filter chips */
+.chip-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 10px;
+  margin: 0 -2px 6px;
+  scrollbar-width: none;
+}
+.chip-row::-webkit-scrollbar {
+  display: none;
+}
+.fchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-height: 40px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+}
+.fchip small {
+  color: var(--muted);
+  font-weight: 600;
+}
+.fchip.on {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+.fchip.on small {
+  color: rgba(255, 255, 255, 0.8);
+}
+.fchip button {
+  display: inline-flex;
+  border: none;
+  background: rgba(255, 255, 255, 0.2);
+  color: inherit;
+  border-radius: 50%;
+  padding: 4px;
+  margin-right: -6px;
+  cursor: pointer;
+}
+.fchip-link {
+  color: var(--navy-600);
+  border-style: dashed;
+}
+
+/* ------------------------------------------------------------- challan list */
+.type-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  color: var(--t-returnable);
+  background: var(--t-returnable-bg);
+}
+.type-supply .type-icon,
+.type-icon.type-supply {
+  color: var(--t-supply);
+  background: var(--t-supply-bg);
+}
+.type-nonreturnable .type-icon,
+.type-icon.type-nonreturnable,
+.type-icon.type-in {
+  color: var(--t-nonreturnable);
+  background: var(--t-nonreturnable-bg);
+}
+.dc-row {
+  align-items: flex-start;
+}
+.dc-row .li-top {
+  align-items: flex-start;
+}
+.dc-row.is-cancelled {
+  opacity: 0.62;
+}
+.dc-row.is-cancelled .li-title {
+  text-decoration: line-through;
+}
+.li-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* ------------------------------------------------------------- editor: kind of challan */
+.type-pick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+@media (max-width: 559px) {
+  /* phones: three in a row, icon above the name */
+  .type-pick {
+    gap: 8px;
+  }
+  .type-pick .type-card {
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 6px;
+    text-align: center;
+  }
+  .type-pick .type-text strong {
+    font-size: 0.92rem;
+  }
+}
+.type-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+.type-card .type-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.type-text strong {
+  display: block;
+  font-size: 1rem;
+}
+.type-text small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+.type-card.on {
+  background: var(--surface);
+  border-color: var(--t-returnable);
+  box-shadow: 0 0 0 3px var(--t-returnable-bg);
+}
+.type-card.type-supply.on {
+  border-color: var(--t-supply);
+  box-shadow: 0 0 0 3px var(--t-supply-bg);
+}
+.type-card.type-nonreturnable.on {
+  border-color: var(--t-nonreturnable);
+  box-shadow: 0 0 0 3px var(--t-nonreturnable-bg);
+}
+.type-card:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.type-close {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+.quick-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.quick-days .hint-chip {
+  min-height: 34px;
+  padding: 4px 11px;
+}
+input.readonly {
+  background: var(--surface-2) !important;
+  color: var(--brand);
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------- editor: items */
+.tool-quick {
+  margin-bottom: 8px;
+}
+.item-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.link-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 4px 2px 9px;
+  border-radius: 999px;
+  background: var(--navy-50);
+  color: var(--navy-600);
+  font-weight: 650;
+  font-size: 0.8rem;
+}
+.link-tag button {
+  display: inline-flex;
+  border: none;
+  background: transparent;
+  color: inherit;
+  padding: 4px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.kind-tag.is-tool {
+  color: var(--t-returnable);
+  background: var(--t-returnable-bg);
+}
+.ac-price.is-out {
+  color: var(--info);
+}
+.ac-price.is-in {
+  color: var(--ok);
+}
+.dc-item-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.dc-item-grid .field:first-child {
+  grid-column: auto;
+}
+@media (min-width: 700px) {
+  .dc-item-grid {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1.1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+  .dc-item-grid.no-values {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1.5fr);
+  }
+}
+@media (max-width: 699px) {
+  /* phones: qty | unit, value | amount, then the HSN / SAC code across the card */
+  .dc-item-grid .item-amount {
+    order: 4;
+  }
+  .dc-item-grid .f-code {
+    order: 5;
+    grid-column: span 2;
+  }
+}
+/* form beside the live preview (narrower column): qty | unit | value, then code | amount */
+@media (min-width: 1100px) and (max-width: 1499px) {
+  .editor-wrap.with-preview .dc-item-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .editor-wrap.with-preview .dc-item-grid:not(.no-values) .f-code {
+    grid-column: span 2;
+  }
+}
+.dc-item-grid .item-amount strong {
+  white-space: nowrap;
+}
+.item-more {
+  margin-top: -2px;
+}
+
+/* editor save bar: on phones the buttons get the room (totals are shown in the Items card) */
+.dc-savebar {
+  gap: 8px;
+  padding: 8px;
+}
+.dc-savebar .btn {
+  flex: none;
+}
+.dc-savebar .btn-primary {
+  flex: 1 1 auto;
+}
+@media (max-width: 599px) {
+  .dc-savebar .savebar-total {
+    display: none;
+  }
+}
+@media (min-width: 600px) {
+  .dc-savebar {
+    padding-left: 18px;
+  }
+  .dc-savebar .savebar-total {
+    flex: 1;
+    min-width: 0;
+  }
+  .dc-savebar .btn-primary {
+    flex: none;
+  }
+}
+
+/* challan screen title: the whole number fits beside the status on phones */
+@media (max-width: 599px) {
+  .page-view .page-head h1 {
+    font-size: 1.22rem;
+  }
+}
+.item-card > .link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: -6px 0 10px;
+}
+.dc-totals {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--navy-50);
+  color: var(--text-2);
+  font-weight: 650;
+}
+.dc-totals strong {
+  font-size: 1.15rem;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.switch.small {
+  font-size: 0.88rem;
+}
+
+/* ------------------------------------------------------------- challan view */
+.banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  font-size: 0.93rem;
+  --tone: var(--info);
+  --tone-bg: var(--info-bg);
+  color: var(--text);
+  background: var(--tone-bg);
+  border-color: color-mix(in srgb, var(--tone) 22%, transparent);
+}
+.banner > svg {
+  color: var(--tone);
+  flex: none;
+}
+.banner > span {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.banner .btn {
+  flex: none;
+}
+.banner-warn {
+  --tone: var(--amber);
+  --tone-bg: var(--amber-bg);
+}
+.banner-danger {
+  --tone: var(--danger);
+  --tone-bg: var(--danger-bg);
+}
+.banner-muted {
+  --tone: var(--muted);
+  --tone-bg: #eef1f5;
+}
+.type-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  margin-bottom: 6px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 750;
+  color: var(--t-returnable);
+  background: var(--t-returnable-bg);
+}
+.type-pill.type-supply {
+  color: var(--t-supply);
+  background: var(--t-supply-bg);
+}
+.type-pill.type-nonreturnable {
+  color: var(--t-nonreturnable);
+  background: var(--t-nonreturnable-bg);
+}
+.back-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--info);
+  background: var(--info-bg);
+}
+.back-tag.some {
+  color: var(--amber);
+  background: var(--amber-bg);
+}
+.back-tag.all {
+  color: var(--ok);
+  background: var(--ok-bg);
+}
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 14px;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+.facts dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+.facts dd {
+  margin: 0;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.copy-pick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.copy-chip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  font: inherit;
+  text-align: left;
+  color: var(--text-2);
+  cursor: pointer;
+  min-width: 0;
+}
+.copy-chip strong {
+  display: block;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+.copy-chip small {
+  display: block;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.copy-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-strong);
+  background: #fff;
+  color: #fff;
+}
+.copy-chip.on {
+  border-color: var(--navy-600);
+  background: var(--navy-50);
+}
+.copy-chip.on .copy-check {
+  background: var(--navy);
+  border-color: var(--navy);
+}
+.print-btn {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.print-hint {
+  margin: 0 0 12px;
+}
+.progress {
+  height: 10px;
+  border-radius: 999px;
+  background: #eef1f5;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--ok), #10b981);
+  transition: width 0.3s var(--ease);
+}
+.pod {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.pod-sign {
+  max-width: 160px;
+  max-height: 70px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px;
+}
+.photo-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.photo-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font: inherit;
+  font-size: 0.86rem;
+  text-align: left;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.photo-chip svg {
+  color: var(--navy-600);
+}
+.photo-chip small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+.photo-full {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  margin: 0 auto;
+  border-radius: 10px;
+}
+.pick-row {
+  width: 100%;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .pick-row:hover {
+    background: var(--navy-50);
+  }
+}
+@media (min-width: 900px) {
+  .dc-view-grid {
+    grid-template-columns: minmax(380px, 560px) minmax(0, 1fr);
+  }
+  .history {
+    position: sticky;
+    top: 84px;
+  }
+}
+
+/* history timeline */
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--border);
+}
+.ev {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 0 0 14px;
+  font-size: 0.9rem;
+}
+.ev-dot {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: var(--navy-600);
+  box-shadow: 0 0 0 1px var(--border);
+}
+.ev-returned .ev-dot,
+.ev-closed .ev-dot,
+.ev-delivered .ev-dot {
+  background: var(--ok);
+}
+.ev-cancelled .ev-dot {
+  background: var(--danger);
+}
+.ev-printed .ev-dot,
+.ev-photo .ev-dot {
+  background: var(--faint);
+}
+
+/* return dialog */
+.return-head {
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.return-lines {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.return-lines li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.return-lines li:last-child {
+  border-bottom: none;
+}
+.return-lines li > span {
+  min-width: 0;
+  font-size: 0.9rem;
+}
+.return-lines .field-error {
+  display: block;
+}
+.return-lines input {
+  width: 90px;
+  flex: none;
+  text-align: right;
+}
+.return-lines li.has-error {
+  background: var(--danger-bg);
+}
+
+/* signature pad */
+.sigpad {
+  position: relative;
+  margin-bottom: 12px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 14px;
+  background: #fff;
+  touch-action: none;
+}
+.sigpad canvas {
+  display: block;
+  width: 100%;
+  border-radius: 14px;
+  cursor: crosshair;
+  touch-action: none;
+}
+.sigpad-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--faint);
+  font-size: 1.1rem;
+  font-weight: 600;
+  pointer-events: none;
+}
+.sigpad-line {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 38px;
+  border-bottom: 1.5px solid var(--border);
+  pointer-events: none;
+}
+.sigpad-clear {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+
+/* ------------------------------------------------------------- tools */
+.tool-row {
+  align-items: flex-start;
+  cursor: default;
+}
+.link-title {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .link-title:hover {
+    color: var(--navy-600);
+    text-decoration: underline;
+  }
+}
+.tool-out {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 4px 8px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--info-bg);
+  color: var(--text-2);
+  font-size: 0.86rem;
+  text-decoration: none;
+}
+.tool-out svg {
+  color: var(--info);
+  margin-top: 3px;
+}
+.tool-out .quote-no {
+  grid-column: 2;
+  justify-self: start;
+  font-size: 0.78rem;
+}
+.tool-out.late {
+  background: var(--danger-bg);
+}
+.tool-out.late svg {
+  color: var(--danger);
+}
+.archived {
+  margin-top: 18px;
+}
+.archived summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 650;
+  padding: 8px 0;
+}
+
+/* ------------------------------------------------------------- settings */
+.edit-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 10px;
+}
+.edit-row {
+  margin-bottom: 8px;
+  align-items: center;
+}
+.edit-row .row input {
+  flex: 1;
+  min-width: 0;
+}
+.add-chip {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.add-chip input {
+  width: 170px;
+  min-height: 40px;
+}
+.number-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.number-preview strong {
+  font-size: 1.15rem;
+  color: var(--brand);
+}
+.swatch-text {
+  width: auto !important;
+  padding: 0 12px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+.letterhead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 0.9rem;
+  color: var(--text-2);
+}
+.letterhead strong {
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 1.1rem;
+  color: var(--text);
+}
+.btn-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+/* items: "Show prices on the challan" */
+.show-prices {
+  margin: 2px 0 10px;
+}
+
+/* ------------------------------------------------------------- block colours (fixed)
+   a light pastel behind each numbered block of the challan form; the fields stay white.
+   The colours are the ones saved in settings (--block-N set by applyTints in src/lib/theme.js); these are the defaults. */
+.tint-blocks .step-card-1 { --block-tint: var(--block-1, #eef4ff); --block-edge: var(--block-1-edge, #d8e4fb); }
+.tint-blocks .step-card-2 { --block-tint: var(--block-2, #fff4e8); --block-edge: var(--block-2-edge, #f7dfc4); }
+.tint-blocks .step-card-3 { --block-tint: var(--block-3, #edf8f1); --block-edge: var(--block-3-edge, #cfe9d9); }
+.tint-blocks .step-card-4 { --block-tint: var(--block-4, #f6f0ff); --block-edge: var(--block-4-edge, #e2d6f7); }
+.tint-blocks .step-card-5 { --block-tint: var(--block-5, #fff0f3); --block-edge: var(--block-5-edge, #f5d3db); }
+.tint-blocks .step-card {
+  background: var(--block-tint);
+}
+/* each numbered block framed in the app colour (the green of the step numbers) */
+.step-card {
+  border: 1.5px solid var(--navy);
+}

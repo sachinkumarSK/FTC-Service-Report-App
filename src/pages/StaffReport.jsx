@@ -97,7 +97,10 @@ export default function StaffReport({ query = {} }) {
       {reports && (
         <div className="action-row">
           <button className="btn btn-primary" onClick={() => pdf('open')} disabled={!!busy}>
-            <Icon name="printer" size={18} /> {busy === 'open' ? 'Making PDF…' : name ? `${name} – Staff Service Report (PDF)` : 'Team register (PDF)'}
+            <Icon name="eye" size={18} /> {busy === 'open' ? 'Opening…' : name ? `View ${name}’s report (PDF)` : 'View team register (PDF)'}
+          </button>
+          <button className="btn" onClick={() => pdf('print')} disabled={!!busy}>
+            <Icon name="printer" size={18} /> {busy === 'print' ? 'Making PDF…' : 'Print'}
           </button>
           <button className="btn" onClick={() => pdf('download')} disabled={!!busy}>
             <Icon name="download" size={18} /> Download

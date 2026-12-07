@@ -255,3 +255,33 @@ export function pageNumbers(doc, q, t, color, left, right, y = 290) {
     doc.text(`Page ${p} of ${pages}`, right, y, { align: 'right' });
   }
 }
+
+/**
+ * Corner mark: tells a quotation, a delivery challan and a service report apart at a glance, in colour and in black &
+ * white. A small triangle over the top-right corner of the page in the document's colour, and under it:
+ *   quotation         nothing           (red)
+ *   delivery challan  one solid line    (navy)
+ *   service report    one dashed line   (green)
+ * The same in the Quotation, Delivery Challan and Service Report apps: keep the three copies alike.
+ */
+export const DOC_MARKS = {
+  quotation: { color: [227, 30, 36], line: null },
+  dc: { color: [31, 56, 100], line: 'solid' },
+  sr: { color: [30, 123, 79], line: 'dashed' },
+};
+export function docMark(doc, kind) {
+  const m = DOC_MARKS[kind];
+  if (!m) return;
+  const PW = doc.internal.pageSize.getWidth();
+  const S = 13; // the triangle covers 13 mm of the top and right edges
+  doc.setFillColor(...m.color);
+  doc.triangle(PW - S, 0, PW, 0, PW, S, 'F');
+  if (!m.line) return;
+  const G = 4; // the line runs parallel to the triangle's edge, a little below it
+  doc.setDrawColor(...m.color);
+  doc.setLineWidth(1.1);
+  doc.setLineCap('butt');
+  if (m.line === 'dashed') doc.setLineDashPattern([1.8, 1.3], 0);
+  doc.line(PW - S - G, 0, PW, S + G);
+  doc.setLineDashPattern([], 0);
+}

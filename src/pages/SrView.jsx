@@ -336,8 +336,11 @@ export default function SrView({ id }) {
         <a className="btn" href={`#/sr/${r.id}/edit`}>
           <Icon name="edit" size={18} /> Edit
         </a>
-        <button className="btn btn-primary" onClick={() => pdf('open')} disabled={!!busy}>
-          <Icon name="printer" size={18} /> {busy === 'open' ? 'Making PDF…' : 'Print / PDF'}
+        <button className="btn btn-primary" onClick={() => pdf('print')} disabled={!!busy}>
+          <Icon name="printer" size={18} /> {busy === 'print' ? 'Making PDF…' : 'Print'}
+        </button>
+        <button className="btn" onClick={() => pdf('open')} disabled={!!busy}>
+          <Icon name="eye" size={18} /> {busy === 'open' ? 'Opening…' : 'View PDF'}
         </button>
         <button className="btn" onClick={() => pdf('download')} disabled={!!busy}>
           <Icon name="download" size={18} /> Download PDF

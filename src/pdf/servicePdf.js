@@ -10,7 +10,7 @@
 //   appendServiceReport(doc, r, settings, { logo })   new pages at the end of another PDF (e.g. the quotation)
 import { jsPDF } from 'jspdf';
 import { NOTO_REGULAR, NOTO_BOLD, NOTO_ITALIC, NOTO_BOLD_ITALIC, NOTO_SYMBOLS } from './fonts.js';
-import { tools, NAME_FONT, addressLines } from './common.js';
+import { tools, NAME_FONT, addressLines, docMark } from './common.js';
 import { plainText } from '../lib/rich.js';
 
 export const NAME_RED = [227, 30, 36]; // the logo red, as on quotations and challans
@@ -88,39 +88,47 @@ export function frame(doc, settings, { logo, docLabel, startPage = 1 }) {
 
   /** The letterhead and the title. compact: smaller (landscape reports). Returns y under the title. */
   f.letterhead = (title, { compact = false } = {}) => {
-    const S = compact ? 0.8 : 1;
-    if (logo) doc.addImage(logo, 'PNG', L, 11.5 * S + (compact ? 1.5 : 0), 27 * S, 27 * S);
-    const NX = L + 31 * S;
-    nameText(NX, 20.6 * S + (compact ? 2 : 0), compact ? 120 : 100, 34 * S);
+    // portrait: the same sizes as the quotation's letterhead (Quotation app, modern.js 'letterhead'): a 19 mm logo,
+    // the name in 25 pt, the address at 3.9 mm a line, a red line under it and the title in 16 pt bold centred
+    // under that. Landscape (staff reports) keeps its compact letterhead with the title at the right.
+    const LOGO = compact ? 21.6 : 19;
+    const LOGO_Y = compact ? 10.7 : 9;
+    const NX = compact ? L + 24.8 : L + LOGO + 3.8;
+    if (logo) doc.addImage(logo, 'PNG', L, LOGO_Y, LOGO, LOGO);
+    nameText(NX, compact ? 18.5 : 16.6, compact ? 120 : 100, compact ? 27.2 : 25);
     const AX = NX + 0.4;
     const AW = R - AX - (compact ? 90 : 0);
+    const SIZE = compact ? 7.04 : 8.8;
+    const STEP = compact ? 3.28 : 3.9;
     const typed = addressLines(c.address);
     const addr = typed.length > 2 ? [typed.slice(0, -1).join(' '), typed[typed.length - 1]] : typed;
     const gstin = str(c.gstin).toUpperCase();
     const gstParts = [['GSTIN: ', 'normal', MUTED], [gstin, 'bold', INK]];
-    const top = 26.6 * S + (compact ? 2 : 0);
+    const top = compact ? 23.3 : 21.6;
     addr.forEach((line, i) => {
-      const yy = top + i * 4.1 * S;
-      if (i < addr.length - 1 || !gstin) return fitText(line, AX, yy, AW, 'normal', 8.8 * S, MUTED);
-      const room = AW - runsWidth(gstParts, 8.8 * S) - 9;
-      fitText(line, AX, yy, room, 'normal', 8.8 * S, MUTED);
-      font('normal', 8.8 * S);
+      const yy = top + i * STEP;
+      if (i < addr.length - 1 || !gstin) return fitText(line, AX, yy, AW, 'normal', SIZE, MUTED);
+      const room = AW - runsWidth(gstParts, SIZE) - 9;
+      fitText(line, AX, yy, room, 'normal', SIZE, MUTED);
+      font('normal', SIZE);
       const sx = AX + Math.min(doc.getTextWidth(line), room) + 4.5;
       doc.setDrawColor(...RULE);
       doc.setLineWidth(0.35);
       doc.line(sx, yy - 2.9, sx, yy + 0.7);
-      runs(sx + 4.5, yy, gstParts, 8.8 * S);
+      runs(sx + 4.5, yy, gstParts, SIZE);
     });
-    const addrEnd = top + Math.max(0, addr.length - 1) * 4.1 * S;
-    const lineY = Math.max(addrEnd, (compact ? 33 : 38.5)) + 4.6;
-    f.hline(lineY, RED, 0.8);
+    const addrEnd = top + Math.max(0, addr.length - 1) * STEP;
     if (compact) {
       // landscape: the title sits at the right of the letterhead, above the red line
+      const lineY = Math.max(addrEnd, 33) + 4.6;
+      f.hline(lineY, RED, 0.8);
       f.spaced(title, R, lineY - 6, 15, CHAR, 'bold', 0.8, 'right');
       f.y = lineY + 7;
     } else {
-      f.spaced(title, PW / 2, lineY + 10, 19, CHAR, 'bold', 0.8, 'center');
-      f.y = lineY + 18;
+      const lineY = Math.max(addrEnd + 1.2, LOGO_Y + LOGO) + 2.4;
+      f.hline(lineY, RED, 0.8);
+      f.spaced(title, PW / 2, lineY + 7.2, 16, CHAR, 'bold', 0, 'center');
+      f.y = lineY + 13;
     }
     return f.y;
   };
@@ -149,6 +157,7 @@ export function frame(doc, settings, { logo, docLabel, startPage = 1 }) {
     const pages = last - startPage + 1; // pages of this document only (it may follow a quotation in the same PDF)
     for (let p = startPage; p <= last; p++) {
       doc.setPage(p);
+      docMark(doc, 'sr'); // green triangle + one dashed line (see common.js)
       f.hline(PH - 16, RED, 0.5);
       if (parts.length) {
         let size = 8.8;
